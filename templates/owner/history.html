@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set active_nav = 'history' %}
+
+{% block title %}My Bookings — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">My bookings</h1>
+    <p class="body-md text-muted">Track dealership confirmation, parts readiness, or reschedule/cancel.</p>
+  </div>
+  <a href="{{ url_for('catalogue.parts', car=nav_car_id) }}" class="btn btn-primary">Book new parts</a>
+</section>
+
+{% if not bookings %}
+<section class="card stack-sm">
+  <h2 class="headline-md">No bookings yet</h2>
+  <p class="body-md text-muted">Browse parts for your car and reserve a fitting bay at a nearby dealership.</p>
+</section>
+{% else %}
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Booking</th>
+        <th>Dealership</th>
+        <th>Appointment</th>
+        <th>Status</th>
+        <th class="text-right">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for bk in bookings %}
+      <tr>
+        <td class="mono">#PP-{{ "%04d"|format(bk.id) }}</td>
+        <td>{{ bk.dealer.name }}</td>
+        <td>{{ bk.date|day_short }} · {{ bk.start_hour|hour_str }}</td>
+        <td><span class="status-pill status-{{ bk.status }}">{{ bk.status.replace('_', ' ') }}</span></td>
+        <td class="text-right">
+          <a href="{{ url_for('owner.confirmation', booking_id=bk.id) }}" class="btn btn-sm btn-secondary">View</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if notifications %}
+<section class="card stack-sm">
+  <h2 class="headline-sm">Recent alerts</h2>
+  <ul style="margin:0; padding-left:18px;" class="stack-xs">
+    {% for n in notifications %}
+    <li class="body-sm"><span class="mono text-muted">{{ n.created_at.strftime('%d %b %H:%M') }}</span> · {{ n.message }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

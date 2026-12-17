@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose Fitting Slot — PartPilot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink-navy': '#13232E',
+        'on-ink-navy': '#FFFFFF',
+        'signal-orange': '#F26B1D',
+        'on-signal-orange': '#13232E',
+        'signal-orange-tint': '#FFEDE6',
+        'bay-white': '#F4F6F7',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#EFF1F2',
+        'on-surface': '#13232E',
+        'on-surface-muted': '#50606D',
+        'outline': '#C4C7C8',
+        'outline-subtle': '#E1E3E4',
+        'shelf-green': '#1F8A4C',
+        'shelf-green-text': '#176B3A',
+        'shelf-green-tint': '#E8F5ED',
+        'low-amber': '#B7791F',
+        'low-amber-text': '#7C4D0B',
+        'low-amber-tint': '#FEF6E7',
+        'out-red': '#C2362B',
+        'out-red-tint': '#FFEDEA',
+        'disabled-bg': '#E1E3E4',
+        'disabled-text': '#5C5F60',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'mono-md': ['15px', { lineHeight: '22px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-bay-white text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Header -->
+    <header class="bg-ink-navy text-on-ink-navy border-b border-ink-navy">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="#home" class="inline-flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-orange rounded-sm">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <polygon points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5" stroke="#F26B1D" stroke-width="2.5" fill="#13232E"></polygon>
+            <path d="M10 14H18M18 14L14.5 10.5M18 14L14.5 17.5" stroke="#F26B1D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-display text-headline-md text-on-ink-navy tracking-wide">PartPilot</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-gutter-lg">
+          <a href="#home" class="font-label text-label-md text-on-ink-navy hover:text-signal-orange py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="#parts" class="font-label text-label-md text-on-ink-navy hover:text-signal-orange py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Parts</span>
+          </a>
+          <a href="#basket" class="font-label text-label-md text-on-ink-navy hover:text-signal-orange py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Basket (2)</span>
+          </a>
+        </nav>
+
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-signal-orange text-on-signal-orange">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Demo data</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <!-- Page Title -->
+      <section class="flex flex-wrap items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-ink-navy">
+            <span data-design-text-token="headline-lg">Choose a fitting slot</span>
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Demo Motors Baner · 2 hours required in one bay · Workshop open 09:00–17:00 (closed Sunday)</p>
+        </div>
+
+        <a href="#basket" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md py-gutter-sm rounded bg-surface text-ink-navy border border-ink-navy hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Back to basket</span>
+        </a>
+      </section>
+
+      <!-- Stock-Driven Date Explanation -->
+      <section class="bg-low-amber-tint border border-low-amber rounded-md p-gutter-md flex items-start gap-gutter-sm" role="status">
+        <span class="material-symbols-outlined text-low-amber-text text-[24px]" aria-hidden="true">schedule</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <p data-design-text-token="label-lg" class="font-label text-label-lg text-low-amber-text">Earliest booking: Mon 21 Dec 2026</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-low-amber-text">Battery arrives in 3 days (Sun 20 Dec is closed, so the earliest available working day is Monday 21 Dec).</p>
+        </div>
+      </section>
+
+      <!-- 7 Working Days Slot Grid -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-ink-navy">
+          <span data-design-text-token="headline-md">Next 7 working days</span>
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <!-- Mon 21 Dec (Selected) -->
+          <article class="bg-surface border border-signal-orange rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between border-b border-outline-subtle pb-gutter-xs">
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink-navy">Mon 21 Dec</h3>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-shelf-green-text">7 slots open</span>
+            </header>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">09:00</button>
+              <button type="button" aria-pressed="true" class="min-h-[40px] px-gutter-md py-gutter-xs rounded bg-signal-orange text-on-signal-orange font-mono text-mono-sm font-semibold cursor-pointer">10:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">11:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">12:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">13:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">14:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">15:00</button>
+            </div>
+          </article>
+
+          <!-- Tue 22 Dec -->
+          <article class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between border-b border-outline-subtle pb-gutter-xs">
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink-navy">Tue 22 Dec</h3>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">6 slots open</span>
+            </header>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">09:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">12:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">13:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">14:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">15:00</button>
+            </div>
+          </article>
+
+          <!-- Wed 23 Dec -->
+          <article class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between border-b border-outline-subtle pb-gutter-xs">
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink-navy">Wed 23 Dec</h3>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-shelf-green-text">7 slots open</span>
+            </header>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">09:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">10:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">11:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">13:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">14:00</button>
+              <button type="button" class="min-h-[40px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface text-ink-navy font-mono text-mono-sm hover:border-ink-navy cursor-pointer">15:00</button>
+            </div>
+          </article>
+
+          <!-- Thu 24 Dec -->
+          <article class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between border-b border-outline-subtle pb-gutter-xs">
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink-navy">Thu 24 Dec</h3>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Fully booked</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">No 2-hour bay slots available on this day.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Customer Name & Confirm -->
+      <section class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-wrap items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs flex-1 min-w-[240px]">
+          <label for="customer-name" class="font-label text-label-md text-ink-navy">
+            <span data-design-text-token="label-md">Your name</span>
+          </label>
+          <input id="customer-name" type="text" value="Aarav Kulkarni" placeholder="Enter your full name" class="min-h-[44px] rounded border-outline bg-surface text-ink-navy font-body text-body-md px-gutter-md">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Selected: Mon 21 Dec · 10:00–12:00</span>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-xl py-gutter-sm rounded bg-signal-orange text-on-signal-orange hover:opacity-90 cursor-pointer">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Confirm booking</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-subtle bg-surface">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">PartPilot · Demo data only. All dealers, prices, and stock are fictional.</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Pay at the dealership after fitting.</span>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

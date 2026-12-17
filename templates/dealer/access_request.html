@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Request dealership access — PartPilot{% endblock %}
+
+{% block main_wrapper %}
+<main class="container main main-centered">
+  <article class="card stack-lg" style="max-width:560px; width:100%;">
+    <div class="stack-xs">
+      <h1 class="headline-lg">Request dealership access</h1>
+      <p class="body-sm text-muted">The site owner reviews each request. Staff access is enabled only after approval.</p>
+    </div>
+    <form action="{{ url_for('dealer.request_access') }}" method="post" class="stack-md">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="stack-xs">
+        <span class="label-md">Dealership name</span>
+        <input name="dealer_name" maxlength="160" required class="text-input">
+      </label>
+      <label class="stack-xs">
+        <span class="label-md">Area / neighborhood</span>
+        <input name="area" maxlength="100" required class="text-input">
+      </label>
+      <div class="inline-form">
+        <label class="stack-xs" style="flex:1;">
+          <span class="label-md">City</span>
+          <input name="city" maxlength="100" required class="text-input">
+        </label>
+        <label class="stack-xs" style="flex:1;">
+          <span class="label-md">State</span>
+          <input name="state" maxlength="100" required class="text-input">
+        </label>
+      </div>
+      <label class="stack-xs">
+        <span class="label-md">Advisor name</span>
+        <input name="contact_name" maxlength="120" required class="text-input">
+      </label>
+      <label class="stack-xs">
+        <span class="label-md">Staff mobile number</span>
+        <input name="contact_phone" type="tel" autocomplete="section-dealer username" maxlength="20" required class="text-input mono">
+      </label>
+      <fieldset class="stack-sm" style="border:0; padding:0; margin:0;">
+        <legend class="label-md">Choose a subscription package</legend>
+        <p class="body-sm text-muted">₹{{ monthly_price_inr|default(4999) }} per month. The site owner will activate it after approving your request.</p>
+        {% set selectable = true %}
+        {% include "dealer/_subscription_packages.html" %}
+      </fieldset>
+      <button type="submit" class="btn btn-primary">Submit for approval</button>
+    </form>
+  </article>
+</main>
+{% endblock %}

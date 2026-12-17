@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% set active_nav = 'dealer_dash' %}
+
+{% block title %}Dealer Portal — {{ dealer.name }} — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">{{ dealer.name }} · Service Advisor Portal</h1>
+    <p class="body-md text-muted">{{ dealer.area }} · {{ dealer.bays }} workshop bays · Scoped exclusively to your dealership</p>
+  </div>
+  <div class="inline-form">
+    <a href="{{ url_for('dealer.stock') }}" class="btn btn-secondary">Edit stock &amp; prices</a>
+    <a href="{{ url_for('dealer.csv_upload') }}" class="btn btn-primary">Upload CSV</a>
+  </div>
+</section>
+
+{% if subscription %}
+<section class="card stack-sm">
+  <div class="section-head">
+    <h2 class="headline-sm">Subscription · {{ subscription.plan_name }}</h2>
+    <span class="body-sm text-muted">{{ subscription.monthly_paise|inr }} per month</span>
+  </div>
+  <p class="body-sm text-muted">
+    {{ subscription.duration_months }} month{% if subscription.duration_months != 1 %}s{% endif %}
+    · ends {{ subscription.ends_on.strftime('%d %b %Y') if subscription.ends_on else 'not set' }}
+  </p>
+  {% if subscription_days_remaining is not none and subscription_days_remaining <= 7 %}
+  <div class="banner banner-amber" role="status">
+    {% if subscription_days_remaining < 0 %}
+    Your subscription expired {{ -subscription_days_remaining }} day{% if subscription_days_remaining != -1 %}s{% endif %} ago. Contact the site owner to renew.
+    {% elif subscription_days_remaining == 0 %}
+    Your subscription expires today. Contact the site owner to renew.
+    {% else %}
+    Your subscription expires in {{ subscription_days_remaining }} day{% if subscription_days_remaining != 1 %}s{% endif %}. Contact the site owner to renew.
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <span class="body-sm text-muted">Total bookings</span>
+    <span class="headline-lg mono">{{ bookings|length }}</span>
+  </div>
+  <div class="kpi-card">
+    <span class="body-sm text-muted">Pending confirmation</span>
+    <span class="headline-lg mono">{{ bookings|selectattr('status', 'equalto', 'requested')|list|length }}</span>
+  </div>
+  <div class="kpi-card">
+    <span class="body-sm text-muted">Low-stock offers</span>
+    <span class="headline-lg mono" style="color: var(--amber-text);">{{ low_stock|length }}</span>
+  </div>
+  <div class="kpi-card">
+    <span class="body-sm text-muted">Stale offers (&gt;{{ stale_days }}d)</span>
+    <span class="headline-lg mono" style="color: var(--red);">{{ stale_offers|length }}</span>
+  </div>
+</section>
+
+<section class="stack-sm">
+  <div class="section-head">
+    <h2 class="headline-md">Bay calendar for {{ view_day|day_label }}</h2>
+    <form action="{{ url_for('dealer.dashboard') }}" method="get" class="inline-form">
+      <input type="date" name="date" value="{{ view_day.isoformat() }}" class="select-input">
+      <button type="submit" class="btn btn-sm btn-secondary">View day</button>
+    </form>
+  </div>
+
+  {% if is_closed %}
+  <div class="banner banner-amber">Workshop is marked closed on {{ view_day|day_label }}.</div>
+  {% else %}
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Hour</th>
+          {% for bay in range(1, dealer.bays + 1) %}
+          <th>Bay {{ bay }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in range(open_h, close_h) %}
+        <tr>
+          <td class="mono">{{ h|hour_str }}</td>
+          {% for bay in range(1, dealer.bays + 1) %}
+          {% set bid = bay_map.get((bay, h)) %}
+          <td>
+            {% if bid %}
+            <span class="bay-cell-busy mono">#PP-{{ "%04d"|format(bid) }}</span>
+            {% else %}
+            <span class="bay-cell-free">Free</span>
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+
+<section class="stack-sm">
+  <h2 class="headline-md">Booking queue &amp; state transitions</h2>
+  {% if not bookings %}
+  <div class="card body-md text-muted">No bookings at {{ dealer.name }} yet.</div>
+  {% else %}
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Booking</th>
+          <th>Customer &amp; Slot</th>
+          <th>Parts Held</th>
+          <th>Status</th>
+          <th>One-tap actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bk in bookings %}
+        <tr>
+          <td class="mono">#PP-{{ "%04d"|format(bk.id) }}</td>
+          <td>
+            <div class="stack-xs">
+              <span class="font-semibold">{{ bk.customer_name }}</span>
+              <span class="body-sm text-muted">{{ bk.date|day_short }} · {{ bk.start_hour|hour_str }}</span>
+            </div>
+          </td>
+          <td>
+            {% for h in bk.holds %}
+            <div class="body-sm">{{ h.offer.part.part_no }} · {{ h.offer.part.name }} ({{ h.offer.tier|upper }} ×{{ h.qty }})</div>
+            {% endfor %}
+          </td>
+          <td><span class="status-pill status-{{ bk.status }}">{{ bk.status.replace('_', ' ') }}</span></td>
+          <td>
+            <div class="inline-form" style="flex-wrap:wrap;">
+              {% if bk.status == 'requested' %}
+              <form action="{{ url_for('dealer.update_booking_status', booking_id=bk.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="to_status" value="confirmed">
+                <button type="submit" class="btn btn-sm btn-primary">Confirm</button>
+              </form>
+              {% endif %}
+              {% if bk.status == 'confirmed' %}
+              <form action="{{ url_for('dealer.update_booking_status', booking_id=bk.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="to_status" value="parts_ready">
+                <button type="submit" class="btn btn-sm btn-primary">Mark parts ready</button>
+              </form>
+              {% endif %}
+              {% if bk.status == 'parts_ready' %}
+              <form action="{{ url_for('dealer.update_booking_status', booking_id=bk.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="to_status" value="completed">
+                <button type="submit" class="btn btn-sm btn-primary">Mark job complete</button>
+              </form>
+              {% endif %}
+              {% if bk.status in ('confirmed', 'parts_ready') %}
+              <form action="{{ url_for('dealer.update_booking_status', booking_id=bk.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="to_status" value="no_show">
+                <button type="submit" class="btn btn-sm btn-secondary">No-show</button>
+              </form>
+              {% endif %}
+              {% if bk.status in ('requested', 'confirmed', 'parts_ready') %}
+              <form action="{{ url_for('dealer.update_booking_status', booking_id=bk.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="to_status" value="cancelled">
+                <button type="submit" class="btn btn-sm btn-secondary" style="border-color: var(--red); color: var(--red);">Cancel</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+
+<section class="grid-2">
+  <article class="card stack-sm">
+    <h2 class="headline-sm">Low-stock alerts (&le; 3 on hand)</h2>
+    {% for o in low_stock %}
+    <div class="dl-row body-sm">
+      <span><strong class="mono">{{ o.part.part_no }}</strong> {{ o.part.name }} ({{ o.tier|upper }})</span>
+      <span class="mono">{{ o.on_hand }} on hand / {{ o.incoming }} inc</span>
+    </div>
+    {% else %}
+    <p class="body-sm text-muted">All offers have healthy shelf stock.</p>
+    {% endfor %}
+  </article>
+
+  <article class="card stack-sm">
+    <h2 class="headline-sm">Stale stock (&gt; {{ stale_days }} days old)</h2>
+    {% for o in stale_offers %}
+    <div class="dl-row body-sm">
+      <span><strong class="mono">{{ o.part.part_no }}</strong> {{ o.part.name }} ({{ o.tier|upper }})</span>
+      <span class="stale-note">Updated {{ o.updated_at|age_label }}</span>
+    </div>
+    {% else %}
+    <p class="body-sm text-muted">All stock timestamps are fresh.</p>
+    {% endfor %}
+  </article>
+</section>
+{% endblock %}

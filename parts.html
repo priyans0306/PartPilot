@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parts for Maruti Swift — PartPilot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink-navy': '#13232E',
+        'on-ink-navy': '#FFFFFF',
+        'signal-orange': '#F26B1D',
+        'on-signal-orange': '#13232E',
+        'signal-orange-tint': '#FFEDE6',
+        'bay-white': '#F4F6F7',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#EFF1F2',
+        'on-surface': '#13232E',
+        'on-surface-muted': '#50606D',
+        'outline': '#C4C7C8',
+        'outline-subtle': '#E1E3E4',
+        'shelf-green': '#1F8A4C',
+        'shelf-green-text': '#176B3A',
+        'shelf-green-tint': '#E8F5ED',
+        'low-amber': '#B7791F',
+        'low-amber-text': '#7C4D0B',
+        'low-amber-tint': '#FEF6E7',
+        'out-red': '#C2362B',
+        'out-red-tint': '#FFEDEA',
+        'disabled-bg': '#E1E3E4',
+        'disabled-text': '#5C5F60',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'mono-md': ['15px', { lineHeight: '22px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-bay-white text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Header -->
+    <header class="bg-ink-navy text-on-ink-navy border-b border-ink-navy">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="#home" class="inline-flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-orange rounded-sm">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <polygon points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5" stroke="#F26B1D" stroke-width="2.5" fill="#13232E"></polygon>
+            <path d="M10 14H18M18 14L14.5 10.5M18 14L14.5 17.5" stroke="#F26B1D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-display text-headline-md text-on-ink-navy tracking-wide">PartPilot</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-gutter-lg">
+          <a href="#home" class="font-label text-label-md text-on-ink-navy hover:text-signal-orange py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="#parts" aria-current="page" class="font-label text-label-md text-signal-orange border-b-2 border-signal-orange py-gutter-xs">
+            <span data-design-text-token="label-md">Parts</span>
+          </a>
+          <a href="#basket" class="font-label text-label-md text-on-ink-navy hover:text-signal-orange py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Basket (2)</span>
+          </a>
+        </nav>
+
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-signal-orange text-on-signal-orange">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Demo data</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <!-- Page Title & Car Switcher -->
+      <section class="flex flex-wrap items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-ink-navy">
+            <span data-design-text-token="headline-lg">Parts for Maruti Swift</span>
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">11 compatible parts · Prices include 18% GST · Labour shown separately</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#swift" class="inline-flex items-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-ink-navy text-on-ink-navy">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Swift</span>
+          </a>
+          <a href="#baleno" class="inline-flex items-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-surface border border-outline text-ink-navy hover:border-ink-navy">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Baleno</span>
+          </a>
+          <a href="#wagonr" class="inline-flex items-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-surface border border-outline text-ink-navy hover:border-ink-navy">
+            <span data-design-text-token="label-md" class="font-label text-label-md">WagonR</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Category: Brakes -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-ink-navy">
+          <span data-design-text-token="headline-md">Brakes</span>
+        </h2>
+
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface border border-outline rounded-md overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-subtle border-b border-outline">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-ink-navy">Part</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-right">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-ink-navy">Price (GST incl.)</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-ink-navy">Demo Motors Baner</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-ink-navy">Demo Motors Wakad</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-subtle">
+              <!-- Front brake pads -->
+              <tr>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">BP-F-1001</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-ink-navy font-semibold">Front brake pads</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Labour: ₹600 · Fit: 1.0 h</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right align-top">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-ink-navy tabular-nums">₹1,450</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-shelf-green-tint text-shelf-green-text w-fit">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">12 in stock at Baner</span>
+                    </span>
+                    <div class="flex items-center gap-gutter-sm">
+                      <input type="number" min="1" max="12" value="1" aria-label="Quantity for Front brake pads at Baner" class="w-16 min-h-[40px] rounded border-outline bg-surface text-ink-navy font-mono text-mono-md text-center tabular-nums">
+                      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-signal-orange text-on-signal-orange hover:opacity-90 cursor-pointer">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add</span>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-low-amber-tint text-low-amber-text w-fit">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Low stock: 2 left</span>
+                    </span>
+                    <div class="flex items-center gap-gutter-sm">
+                      <input type="number" min="1" max="2" value="1" aria-label="Quantity for Front brake pads at Wakad" class="w-16 min-h-[40px] rounded border-outline bg-surface text-ink-navy font-mono text-mono-md text-center tabular-nums">
+                      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-signal-orange text-on-signal-orange hover:opacity-90 cursor-pointer">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add</span>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Rear brake shoes -->
+              <tr>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">BS-1002</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-ink-navy font-semibold">Rear brake shoes</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Labour: ₹700 · Fit: 1.0 h</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right align-top">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-ink-navy tabular-nums">₹1,150</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-shelf-green-tint text-shelf-green-text w-fit">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">6 in stock at Baner</span>
+                    </span>
+                    <div class="flex items-center gap-gutter-sm">
+                      <input type="number" min="1" max="6" value="1" aria-label="Quantity for Rear brake shoes at Baner" class="w-16 min-h-[40px] rounded border-outline bg-surface text-ink-navy font-mono text-mono-md text-center tabular-nums">
+                      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-signal-orange text-on-signal-orange hover:opacity-90 cursor-pointer">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add</span>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-low-amber-tint text-low-amber-text w-fit">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Low stock: 3 left</span>
+                    </span>
+                    <div class="flex items-center gap-gutter-sm">
+                      <input type="number" min="1" max="3" value="1" aria-label="Quantity for Rear brake shoes at Wakad" class="w-16 min-h-[40px] rounded border-outline bg-surface text-ink-navy font-mono text-mono-md text-center tabular-nums">
+                      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-signal-orange text-on-signal-orange hover:opacity-90 cursor-pointer">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add</span>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Category: Electrical -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-ink-navy">
+          <span data-design-text-token="headline-md">Electrical</span>
+        </h2>
+
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface border border-outline rounded-md overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-subtle border-b border-outline">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-ink-navy">Part</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-right">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-ink-navy">Price (GST incl.)</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-ink-navy">Demo Motors Baner</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-ink-navy">Demo Motors Wakad</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-subtle">
+              <!-- Battery -->
+              <tr>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">BT-4001</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-ink-navy font-semibold">Battery</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Labour: ₹300 · Fit: 0.5 h</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right align-top">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-ink-navy tabular-nums">₹5,200</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-low-amber-tint text-low-amber-text w-fit">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Arrives in 3 days</span>
+                    </span>
+                    <div class="flex items-center gap-gutter-sm">
+                      <input type="number" min="1" max="6" value="1" aria-label="Quantity for Battery at Baner" class="w-16 min-h-[40px] rounded border-outline bg-surface text-ink-navy font-mono text-mono-md text-center tabular-nums">
+                      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-signal-orange text-on-signal-orange hover:opacity-90 cursor-pointer">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add</span>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-shelf-green-tint text-shelf-green-text w-fit">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">4 in stock at Wakad</span>
+                    </span>
+                    <div class="flex items-center gap-gutter-sm">
+                      <input type="number" min="1" max="4" value="1" aria-label="Quantity for Battery at Wakad" class="w-16 min-h-[40px] rounded border-outline bg-surface text-ink-navy font-mono text-mono-md text-center tabular-nums">
+                      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-signal-orange text-on-signal-orange hover:opacity-90 cursor-pointer">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add</span>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Headlamp assembly -->
+              <tr>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">HL-6001</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-ink-navy font-semibold">Headlamp assembly</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Labour: ₹800 · Fit: 1.5 h</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right align-top">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-ink-navy tabular-nums">₹3,900</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-out-red-tint text-out-red w-fit">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cancel</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Out of stock</span>
+                    </span>
+                    <div class="flex items-center gap-gutter-sm">
+                      <button data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="inline-flex items-center justify-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-disabled-bg text-disabled-text cursor-not-allowed">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Out of stock</span>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md align-top">
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-low-amber-tint text-low-amber-text w-fit">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Arrives in 5 days</span>
+                    </span>
+                    <div class="flex items-center gap-gutter-sm">
+                      <input type="number" min="1" max="3" value="1" aria-label="Quantity for Headlamp assembly at Wakad" class="w-16 min-h-[40px] rounded border-outline bg-surface text-ink-navy font-mono text-mono-md text-center tabular-nums">
+                      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[40px] px-gutter-md py-gutter-xs rounded bg-signal-orange text-on-signal-orange hover:opacity-90 cursor-pointer">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add</span>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-subtle bg-surface">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">PartPilot · Demo data only. All dealers, prices, and stock are fictional.</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Pay at the dealership after fitting.</span>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% set active_nav = 'basket' %}
+
+{% block title %}Choose Fitting Slot — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">Choose a fitting slot</h1>
+    <p class="body-md text-muted">{{ dealer.name }} · {{ dealer.bays }} workshop bays · Dates respect dealer hours &amp; holidays</p>
+  </div>
+
+  <a href="{{ url_for('owner.basket') }}" class="btn btn-secondary">Back to basket</a>
+</section>
+
+<section class="banner {% if late %}banner-amber{% else %}banner-green{% endif %}" role="status" style="padding:16px;">
+  <div class="banner-left">
+    <div class="stack-xs">
+      <p class="label-lg">Earliest booking: {{ first|day_label }}</p>
+      {% if late %}
+      <p class="body-sm">
+        {% for item in late %}
+          {{ item.name }} ({{ item.tier|upper }}) arrives in {{ item.arrival_days }} day{{ '' if item.arrival_days == 1 else 's' }}{% if not loop.last %}; {% endif %}
+        {% endfor %}.
+        Workshop closed days and holidays are skipped automatically.
+      </p>
+      {% else %}
+      <p class="body-sm">All parts are in stock at {{ dealer.area }}. Earliest booking is the next open working day.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="stack-md" data-slot-picker>
+  <h2 class="headline-md">Next 7 open days</h2>
+
+  <div class="grid-2">
+    {% for d, starts in days %}
+    {% set d_iso = d.isoformat() %}
+    <article data-day-card="{{ d_iso }}" class="card-compact stack-sm {% if selected_date == d_iso and starts %}card-selected{% endif %}">
+      <header class="day-head">
+        <h3 class="headline-sm">{{ d|day_short }}</h3>
+        {% if starts %}
+        <span class="label-sm" style="color: var(--green-text);">{{ starts|length }} slot{{ '' if starts|length == 1 else 's' }} open</span>
+        {% else %}
+        <span class="label-sm text-muted">Fully booked</span>
+        {% endif %}
+      </header>
+
+      {% if starts %}
+      <div class="slot-grid">
+        {% for h in starts %}
+        {% set is_sel = (selected_date == d_iso and selected_hour == h) %}
+        <button
+          type="button"
+          class="slot-btn {% if is_sel %}is-selected{% endif %}"
+          data-date="{{ d_iso }}"
+          data-day-label="{{ d|day_short }}"
+          data-hour="{{ h }}"
+          aria-pressed="{{ 'true' if is_sel else 'false' }}"
+        >{{ h|hour_str }}</button>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="body-sm text-muted">No bay slots available on this day.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<form action="{{ url_for('owner.book') }}" method="post" class="card confirm-bar">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" id="selected-date" name="date" value="{{ selected_date or '' }}">
+  <input type="hidden" id="selected-hour" name="start_hour" value="{{ selected_hour if selected_hour is not none else '' }}">
+
+  <div class="stack-xs confirm-field">
+    <label for="customer-name" class="label-md text-ink">Your name</label>
+    <input id="customer-name" name="customer" type="text" value="{{ customer }}" placeholder="Enter your full name" class="text-input">
+  </div>
+
+  {% if vehicles %}
+  <div class="stack-xs">
+    <label for="vehicle-id" class="label-md text-ink">Vehicle</label>
+    <select id="vehicle-id" name="vehicle_id" class="select-input">
+      <option value="">Not specified</option>
+      {% for v in vehicles %}
+      <option value="{{ v.id }}" {% if selected_vehicle_id == v.id %}selected{% endif %}>
+        {{ v.car.display_name }} ({{ v.year or '' }} {{ v.variant or '' }})
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+
+  <div class="stack-xs">
+    <span id="slot-summary" class="body-sm text-muted">
+      {% if selected_date and selected_hour is not none %}
+      Selected: {{ selected_date|day_short }} · {{ selected_hour|hour_str }}
+      {% else %}
+      No slots available in the next 7 open days
+      {% endif %}
+    </span>
+    <button type="submit" class="btn btn-primary btn-wide" {% if not selected_date %}disabled{% endif %}>Confirm booking</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% set active_nav = 'basket' %}
+
+{% block title %}{% if dealer %}Basket — {{ dealer.name }} — PartPilot{% else %}Basket — PartPilot{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">Your basket</h1>
+    {% if dealer %}
+    <p class="body-md text-muted">{{ dealer.name }} · {{ car.display_name }}</p>
+    {% else %}
+    <p class="body-md text-muted">Select parts from a Pune dealership to book a workshop bay.</p>
+    {% endif %}
+  </div>
+
+  <a href="{{ url_for('catalogue.parts', car=(car.id if car else nav_car_id)) }}" class="btn btn-secondary">Add more parts</a>
+</section>
+
+{% if not items %}
+<section class="card stack-md">
+  <h2 class="headline-md">Your basket is empty</h2>
+  <p class="body-md text-muted">Choose a car model and add Genuine OEM or OES parts from a dealership.</p>
+  <div>
+    <a href="{{ url_for('catalogue.parts', car=nav_car_id) }}" class="btn btn-primary">Browse parts &amp; stock</a>
+  </div>
+</section>
+{% else %}
+<div class="grid-basket">
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Part &amp; Tier</th>
+          <th scope="col" class="text-center">Qty</th>
+          <th scope="col" class="text-right">Part total</th>
+          <th scope="col" class="text-right">Labour</th>
+          <th scope="col" class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            <div class="stack-xs">
+              <div class="inline-form">
+                <span class="mono mono-sm text-muted">{{ item.part_no }}</span>
+                <span class="tier-pill tier-{{ item.tier }}">{{ item.tier }}</span>
+              </div>
+              <span class="body-md font-semibold text-ink">{{ item.name }}</span>
+              <span class="badge badge-{{ item.stock_kind }}" role="status">{{ item.stock_text }}</span>
+            </div>
+          </td>
+          <td class="text-center">
+            <form action="{{ url_for('owner.basket_update') }}" method="post" class="inline-form" style="justify-content:center;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="offer_id" value="{{ item.offer_id }}">
+              <input type="number" name="qty" min="1" max="{{ item.max_qty }}" value="{{ item.qty }}" aria-label="Quantity for {{ item.name }}" class="qty-input">
+              <button type="submit" class="btn btn-sm btn-secondary">Update</button>
+            </form>
+          </td>
+          <td class="text-right">
+            <span class="mono mono-md text-ink">{{ item.line_part_paise|inr }}</span>
+          </td>
+          <td class="text-right">
+            <span class="mono mono-sm text-muted">{{ item.line_labour_paise|inr }}</span>
+          </td>
+          <td class="text-right">
+            <form action="{{ url_for('owner.basket_remove') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="offer_id" value="{{ item.offer_id }}">
+              <button type="submit" aria-label="Remove {{ item.name }}" class="btn-icon" title="Remove {{ item.name }}">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <article class="card stack-md">
+    <header style="border-bottom: 1px solid var(--outline-subtle); padding-bottom: 8px;">
+      <h2 class="headline-sm">Estimate summary</h2>
+    </header>
+
+    <dl class="dl-list">
+      <div class="dl-row">
+        <dt class="body-sm text-muted">Parts total (incl. 18% GST)</dt>
+        <dd class="mono mono-md text-ink">{{ parts_total|inr }}</dd>
+      </div>
+      <div class="dl-row">
+        <dt class="body-sm text-muted">Labour estimate</dt>
+        <dd class="mono mono-md text-ink">{{ labour_total|inr }}</dd>
+      </div>
+      <div class="dl-row dl-total">
+        <dt class="label-lg text-ink">Grand total</dt>
+        <dd class="headline-md text-ink mono">{{ grand_total|inr }}</dd>
+      </div>
+    </dl>
+
+    <a href="{{ url_for('owner.slots') }}" class="btn btn-primary btn-full">Choose date &amp; bay slot</a>
+
+    <p class="body-sm text-muted">Pay at the dealership after fitting. Confirmed bookings hold parts for 48 hours.</p>
+  </article>
+</div>
+{% endif %}
+{% endblock %}

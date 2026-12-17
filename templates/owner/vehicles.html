@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set active_nav = 'vehicles' %}
+
+{% block title %}My Garage — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">My garage</h1>
+    <p class="body-md text-muted">Save your car model, year, and variant for faster part matching.</p>
+  </div>
+</section>
+
+<section class="grid-2">
+  <form action="{{ url_for('owner.vehicles') }}" method="post" class="card stack-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add">
+    <h2 class="headline-sm">Add a vehicle</h2>
+
+    <div class="stack-xs">
+      <label for="car-id" class="label-md">Model</label>
+      <select id="car-id" name="car_id" class="select-input">
+        {% for c in cars %}
+        <option value="{{ c.id }}">{{ c.display_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="stack-xs">
+      <label for="veh-year" class="label-md">Year</label>
+      <input id="veh-year" name="year" type="number" min="1995" max="2027" value="2022" class="text-input mono">
+    </div>
+
+    <div class="stack-xs">
+      <label for="veh-var" class="label-md">Variant</label>
+      <input id="veh-var" name="variant" type="text" placeholder="e.g. VXi, ZXi+ Petrol, Alpha" class="text-input">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save vehicle</button>
+  </form>
+
+  <div class="stack-md">
+    <h2 class="headline-sm">Saved vehicles</h2>
+    {% for v in vehicles %}
+    <article class="card-compact" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+      <div class="stack-xs">
+        <span class="headline-sm">{{ v.car.display_name }}</span>
+        <span class="body-sm text-muted">{{ v.year or '' }} {{ v.variant or 'Standard' }}</span>
+      </div>
+      <div class="inline-form">
+        <a href="{{ url_for('catalogue.parts', vehicle_id=v.id) }}" class="btn btn-sm btn-primary">Find parts</a>
+        <form action="{{ url_for('owner.vehicles') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="vehicle_id" value="{{ v.id }}">
+          <button type="submit" class="btn btn-sm btn-secondary">Remove</button>
+        </form>
+      </div>
+    </article>
+    {% else %}
+    <p class="body-md text-muted">No vehicles saved yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

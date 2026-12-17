@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% set active_nav = 'dealer_csv' %}
+
+{% block title %}CSV Stock Upload — {{ dealer.name }} — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">Upload stock &amp; price CSV</h1>
+    <p class="body-md text-muted">{{ dealer.name }} · Required columns: <span class="mono">part_no,tier,price_inr,on_hand,incoming,arrival_days</span></p>
+  </div>
+  <a href="{{ url_for('dealer.stock') }}" class="btn btn-secondary">Back to stock</a>
+</section>
+
+<article class="card stack-md">
+  <div class="subtle-box stack-xs">
+    <span class="label-sm text-muted">Example CSV format</span>
+    <pre class="mono mono-sm" style="margin:0; overflow-x:auto;">part_no,tier,price_inr,on_hand,incoming,arrival_days
+BP-F-1001,genuine,1450,12,0,0
+BT-4001,genuine,5200,0,6,3</pre>
+  </div>
+
+  {% if needs_confirm and result and result.warnings %}
+  <div class="banner banner-amber">
+    <div class="stack-xs">
+      <span class="label-lg">Large price changes detected (&gt;50%)</span>
+      {% for w in result.warnings %}
+      <div class="body-sm">{{ w }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <form action="{{ url_for('dealer.csv_upload') }}" method="post" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="confirm_large" value="1">
+    <textarea name="pending_csv" hidden>{{ raw_csv_preview }}</textarea>
+    <button type="submit" class="btn btn-primary">Confirm &amp; apply {{ result.valid_rows|length }} row(s)</button>
+    <a href="{{ url_for('dealer.csv_upload') }}" class="btn btn-secondary">Cancel</a>
+  </form>
+  {% else %}
+  <form action="{{ url_for('dealer.csv_upload') }}" method="post" enctype="multipart/form-data" class="stack-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="stack-xs">
+      <label for="csv-file" class="label-md">Select CSV file (UTF-8, max 1 MB)</label>
+      <input id="csv-file" name="file" type="file" accept=".csv" required>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary">Validate &amp; import CSV</button>
+    </div>
+  </form>
+  {% endif %}
+</article>
+
+{% if result and result.errors %}
+<section class="stack-sm">
+  <h2 class="headline-md" style="color: var(--red);">Validation errors (no rows applied)</h2>
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Row</th>
+          <th>Column</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for err in result.errors %}
+        <tr>
+          <td class="mono">{{ err.row }}</td>
+          <td class="mono">{{ err.column }}</td>
+          <td>{{ err.reason }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

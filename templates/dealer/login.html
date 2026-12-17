@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Dealership sign in — PartPilot{% endblock %}
+
+{% block main_wrapper %}
+<main class="container main main-centered">
+  <div class="stack-lg" style="max-width:540px; width:100%;">
+    <article class="card stack-lg">
+      <div class="stack-xs">
+        <h1 class="headline-lg">Dealership sign in</h1>
+        <p class="body-sm text-muted">Approved dealership staff can manage bookings, stock, and workshop hours.</p>
+      </div>
+      {% if demo_otp %}
+      <div class="banner banner-green" role="status">Dev/Test OTP: <strong class="mono">{{ demo_otp }}</strong></div>
+      {% endif %}
+      {% if step == 'verify' %}
+      <form action="{{ url_for('auth.dealer_login') }}" method="post" class="stack-md">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="verify">
+        <input type="hidden" name="phone" value="{{ phone }}">
+        <label for="dealer-otp" class="label-md">Verification code sent to {{ phone }}</label>
+        <input id="dealer-otp" name="code" type="text" autocomplete="one-time-code" inputmode="numeric" maxlength="6" required class="text-input mono">
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary">Verify &amp; sign in</button>
+          <a href="{{ url_for('auth.dealer_login') }}" class="btn btn-secondary">Change number</a>
+        </div>
+      </form>
+      {% else %}
+      <form action="{{ url_for('auth.dealer_login') }}" method="post" class="stack-md">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="request">
+        <label for="dealer-phone" class="label-md">Staff mobile number</label>
+        <input id="dealer-phone" name="phone" type="tel" autocomplete="section-dealer username" value="{{ phone }}" required class="text-input mono">
+        <button type="submit" class="btn btn-primary btn-full">Send verification code</button>
+      </form>
+      {% endif %}
+      <p class="body-sm text-muted">Need dealership access? <a href="{{ url_for('dealer.request_access') }}" style="text-decoration:underline;">Request approval</a>.</p>
+    </article>
+    <article class="card stack-md">
+      <div class="stack-xs">
+        <h2 class="headline-sm">Dealership subscription packages</h2>
+        <p class="body-sm text-muted">Choose a term when requesting access. Packages are billed at ₹4,999 per month.</p>
+      </div>
+      {% include "dealer/_subscription_packages.html" %}
+    </article>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set active_nav = 'account' %}
+
+{% block title %}Your Account & Privacy — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">Account &amp; privacy</h1>
+    <p class="body-md text-muted">Phone: <span class="mono">{{ user.phone }}</span> · Role: {{ user.role }}</p>
+  </div>
+</section>
+
+<section class="grid-2">
+  <form action="{{ url_for('auth.account') }}" method="post" class="card stack-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="update">
+    <h2 class="headline-sm">Profile details</h2>
+    <div class="stack-xs">
+      <label for="acc-name" class="label-md">Full name</label>
+      <input id="acc-name" name="name" type="text" value="{{ user.name or '' }}" class="text-input">
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary">Save name</button>
+    </div>
+  </form>
+
+  <article class="card stack-md">
+    <h2 class="headline-sm">Privacy &amp; data deletion</h2>
+    <p class="body-sm text-muted">We collect only your mobile number, name, saved vehicles, and booking slots. Consents recorded: {{ consents|length }}.</p>
+    {% if user.role == 'owner' %}
+    <form action="{{ url_for('auth.account') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="delete">
+      <button type="submit" class="btn btn-secondary" style="border-color: var(--red); color: var(--red);">Delete my personal data</button>
+    </form>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

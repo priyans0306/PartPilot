@@ -1,0 +1,27 @@
+{% set package_months = package_months|default([1, 4, 6, 12]) %}
+{% set monthly_price_inr = monthly_price_inr|default(4999) %}
+{% set selected_months = selected_months|default(1) %}
+{% set selectable = selectable|default(false) %}
+<div class="subscription-package-grid">
+  {% for months in package_months %}
+  {% set total_paise = months * monthly_price_inr * 100 %}
+  {% if selectable %}
+  <label class="subscription-package-card">
+    <input type="radio" name="subscription_months" value="{{ months }}" {% if months == selected_months %}checked{% endif %} required>
+    <span class="subscription-package-content">
+      <strong class="headline-sm">{{ months }} month{% if months != 1 %}s{% endif %}</strong>
+      <span class="mono font-semibold">{{ total_paise|inr }}</span>
+      <span class="body-sm text-muted">{{ (monthly_price_inr * 100)|inr }} / month</span>
+    </span>
+  </label>
+  {% else %}
+  <article class="subscription-package-card">
+    <span class="subscription-package-content">
+      <strong class="headline-sm">{{ months }} month{% if months != 1 %}s{% endif %}</strong>
+      <span class="mono font-semibold">{{ total_paise|inr }}</span>
+      <span class="body-sm text-muted">{{ (monthly_price_inr * 100)|inr }} / month</span>
+    </span>
+  </article>
+  {% endif %}
+  {% endfor %}
+</div>

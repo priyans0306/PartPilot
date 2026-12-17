@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% set active_nav = 'admin' %}
+
+{% block title %}Admin Portal — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">PartPilot Admin Portal</h1>
+    <p class="body-md text-muted">Dealer onboarding, catalogue &amp; fitment, audit logs, and billing reconciliation.</p>
+  </div>
+</section>
+
+<section class="card stack-md">
+  <div class="section-head">
+    <h2 class="headline-md">Dealership access requests</h2>
+    <span class="body-sm text-muted">{{ dealer_requests|length }} pending</span>
+  </div>
+  {% for access_request in dealer_requests %}
+  <div class="dl-row body-sm">
+    <span><strong>{{ access_request.dealer_name }}</strong> · {{ access_request.area }}, {{ access_request.city or 'City not set' }}, {{ access_request.state or 'State not set' }} · {{ access_request.contact_name }} ({{ access_request.contact_phone }}) · {{ access_request.subscription_months or 1 }} month{% if (access_request.subscription_months or 1) != 1 %}s{% endif %} at ₹4,999/month</span>
+    <div class="inline-form">
+      <form action="{{ url_for('admin.approve_dealer_request', request_id=access_request.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-primary">Approve &amp; create staff access</button>
+      </form>
+      <form action="{{ url_for('admin.reject_dealer_request', request_id=access_request.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-secondary">Reject</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="body-sm text-muted">No pending dealership requests.</p>
+  {% endfor %}
+</section>
+
+<section class="card stack-md">
+  <h2 class="headline-md">Dealerships</h2>
+  {% for d in dealers %}
+  <div class="dl-row body-sm">
+    <div class="stack-xs">
+      <span><strong>{{ d.name }}</strong> · {{ d.bays }} bays · {{ 'Active' if d.is_active else 'Inactive' }}</span>
+      <form action="{{ url_for('admin.update_dealer_location', dealer_id=d.id) }}" method="post" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="area" value="{{ d.area }}" maxlength="100" required placeholder="Area" class="text-input">
+        <input type="text" name="city" value="{{ d.city or '' }}" maxlength="100" required placeholder="City" class="text-input">
+        <input type="text" name="state" value="{{ d.state or '' }}" maxlength="100" required placeholder="State" class="text-input">
+        <button type="submit" class="btn btn-sm btn-secondary">Save location</button>
+      </form>
+      <details>
+        <summary class="btn btn-sm btn-secondary">Set / renew subscription</summary>
+        <form action="{{ url_for('admin.set_dealer_subscription', dealer_id=d.id) }}" method="post" class="inline-form" style="padding-top:8px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="subscription_months" class="select-input" required>
+            <option value="1">1 month · ₹4,999</option>
+            <option value="4">4 months · ₹19,996</option>
+            <option value="6">6 months · ₹29,994</option>
+            <option value="12">12 months · ₹59,988</option>
+          </select>
+          <button type="submit" class="btn btn-sm btn-primary">Start package</button>
+        </form>
+      </details>
+    </div>
+    <form action="{{ url_for('admin.set_dealer_active', dealer_id=d.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="is_active" value="{{ '0' if d.is_active else '1' }}">
+      <button type="submit" class="btn btn-sm btn-secondary">{{ 'Deactivate' if d.is_active else 'Reactivate' }}</button>
+    </form>
+    <details>
+      <summary class="btn btn-sm btn-secondary">Remove dealership</summary>
+      <form action="{{ url_for('admin.remove_dealer', dealer_id=d.id) }}" method="post" class="stack-xs" style="padding-top:8px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p class="body-sm text-muted">Permanently deletes this dealership, its staff and inventory, and its bookings and history. This cannot be undone.</p>
+        <label class="stack-xs">
+          <span class="label-sm">Type {{ d.name }} to confirm</span>
+          <input type="text" name="confirm_name" required autocomplete="off" class="text-input">
+        </label>
+        <button type="submit" class="btn btn-sm btn-secondary">Confirm permanent removal</button>
+      </form>
+    </details>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="grid-2">
+  <form action="{{ url_for('admin.create_dealer') }}" method="post" class="card stack-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="headline-sm">Onboard dealer &amp; staff</h2>
+    <input type="text" name="name" required placeholder="Dealer name (e.g. Demo Motors Kothrud)" class="text-input">
+    <div class="inline-form">
+      <input type="text" name="area" required placeholder="Area" class="text-input">
+      <input type="text" name="city" required placeholder="City" class="text-input">
+      <input type="text" name="state" required placeholder="State" class="text-input">
+      <input type="number" min="1" name="bays" value="2" placeholder="Bays" class="qty-input">
+      <input type="number" min="0" name="monthly_inr" value="4999" placeholder="Plan ₹" class="qty-input" style="width:96px;">
+      <select name="subscription_months" aria-label="Subscription duration" class="select-input">
+        <option value="1">1 month</option>
+        <option value="4">4 months</option>
+        <option value="6">6 months</option>
+        <option value="12">1 year</option>
+      </select>
+    </div>
+    <div class="inline-form">
+      <input type="text" name="staff_name" placeholder="Advisor name" class="text-input">
+      <input type="tel" name="staff_phone" autocomplete="section-dealer username" placeholder="10-digit mobile" class="text-input mono">
+    </div>
+    <button type="submit" class="btn btn-primary">Create dealer</button>
+  </form>
+
+  <form action="{{ url_for('admin.create_part') }}" method="post" class="card stack-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="headline-sm">Add catalogue part &amp; fitment</h2>
+    <div class="inline-form">
+      <input type="text" name="part_no" required placeholder="Part no. (e.g. BR-1010)" class="text-input mono">
+      <input type="text" name="category" required placeholder="Category" class="text-input">
+    </div>
+    <div class="inline-form">
+      <input type="text" name="name" required placeholder="Part name" class="text-input" style="flex:1;">
+      <input type="number" min="0" name="labour_inr" value="300" placeholder="Labour ₹" class="qty-input" style="width:96px;">
+    </div>
+    <div class="car-fitment-grid">
+      {% for c in cars %}
+      <label class="car-fitment-option body-sm">
+        <input type="checkbox" name="car_ids" value="{{ c.id }}">
+        <span>{{ c.display_name }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary">Add part</button>
+  </form>
+</section>
+
+<section class="card stack-md">
+  <div class="section-head">
+    <h2 class="headline-md">Subscriptions, fees &amp; monthly invoices</h2>
+    <form action="{{ url_for('admin.generate_invoice') }}" method="post" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select name="dealer_id" class="select-input">
+        {% for d in dealers %}
+        <option value="{{ d.id }}">{{ d.name }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="month" value="{{ current_month }}" placeholder="YYYY-MM" class="qty-input mono" style="width:110px;">
+      <button type="submit" class="btn btn-sm btn-primary">Generate invoice</button>
+    </form>
+  </div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Dealer</th>
+          <th>Month</th>
+          <th class="text-right">Subscription</th>
+          <th class="text-right">Per-sale fees</th>
+          <th class="text-right">Invoice total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr>
+          <td>{{ inv.dealer.name }}</td>
+          <td class="mono">{{ inv.month }}</td>
+          <td class="text-right mono">{{ inv.subscription_paise|inr }}</td>
+          <td class="text-right mono">{{ inv.fees_paise|inr }}</td>
+          <td class="text-right mono font-semibold">{{ inv.total_paise|inr }}</td>
+          <td><span class="status-pill status-confirmed">{{ inv.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="body-sm text-muted">No monthly invoices generated yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card stack-sm">
+  <h2 class="headline-sm">Append-only audit log (latest 25)</h2>
+  {% for a in audits %}
+  <div class="dl-row body-sm">
+    <span><strong class="mono">{{ a.action }}</strong> · {{ a.target_type }}#{{ a.target_id }} {{ a.details or '' }}</span>
+    <span class="mono text-muted">{{ a.created_at.strftime('%d %b %H:%M') }}</span>
+  </div>
+  {% else %}
+  <p class="body-sm text-muted">No audit events recorded yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% set active_nav = 'dealer_stock' %}
+
+{% block title %}Stock & Prices — {{ dealer.name }} — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">{{ dealer.name }} · Stock &amp; prices</h1>
+    <p class="body-md text-muted">Manage this dealership’s selected vehicle brand, shared catalogue fitments, prices, and stock.</p>
+  </div>
+  <a href="{{ url_for('dealer.csv_upload') }}" class="btn btn-primary">Bulk CSV upload</a>
+</section>
+
+<section class="grid-2">
+  <form action="{{ url_for('dealer.stock') }}" method="post" class="card stack-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="brand">
+    <h2 class="headline-sm">Dealership vehicle brand</h2>
+    <p class="body-sm text-muted">Select the one vehicle brand your dealership supports. Stock and model fitments are scoped to this brand.</p>
+    <div class="inline-form">
+      <select name="brand" aria-label="Dealership brand" class="select-input" required>
+        <option value="" {% if not dealer.brand %}selected{% endif %} disabled>Choose a brand</option>
+        {% for brand in brands %}
+        <option value="{{ brand }}" {% if dealer.brand == brand %}selected{% endif %}>{{ brand }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary">Save brand</button>
+    </div>
+  </form>
+
+  {% if dealer.brand %}
+  <form action="{{ url_for('dealer.stock') }}" method="post" class="card stack-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add_existing_part">
+    <h2 class="headline-sm">Stock an existing catalogue part</h2>
+    <p class="body-sm text-muted">Select a catalogue part compatible with {{ dealer.brand }}. Its price and stock apply only to {{ dealer.name }}.</p>
+    <label class="stack-xs">
+      <span class="label-sm">Part number · part name</span>
+      <select name="part_id" class="select-input" required>
+        <option value="" selected disabled>Choose a catalogue part</option>
+        {% for part in existing_parts %}
+        <option value="{{ part.id }}">{{ part.part_no }} · {{ part.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="inline-form">
+      <select name="tier" aria-label="Part tier" class="select-input" required>
+        <option value="genuine">Genuine OEM</option>
+        <option value="oes">OES</option>
+      </select>
+    </div>
+    <div class="add-part-stock-grid">
+      <label class="stack-xs">
+        <span class="label-sm">Price (₹)</span>
+        <input type="number" name="price_inr" min="1" step="0.01" required class="text-input">
+      </label>
+      <label class="stack-xs">
+        <span class="label-sm">Labour (₹)</span>
+        <input type="number" name="labour_inr" min="0" value="0" required class="text-input">
+      </label>
+      <label class="stack-xs">
+        <span class="label-sm">On hand</span>
+        <input type="number" name="on_hand" min="0" value="0" required class="text-input">
+      </label>
+      <label class="stack-xs">
+        <span class="label-sm">Incoming</span>
+        <input type="number" name="incoming" min="0" value="0" class="text-input">
+      </label>
+      <label class="stack-xs">
+        <span class="label-sm">Arrival days</span>
+        <input type="number" name="arrival_days" min="0" value="0" class="text-input">
+      </label>
+    </div>
+    <button type="submit" class="btn btn-primary">Add selected part to stock</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if dealer.brand %}
+<form action="{{ url_for('dealer.stock') }}" method="post" class="card stack-md">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="add_part">
+  <h2 class="headline-sm">Add a new part to shared catalogue</h2>
+  <p class="body-sm text-muted">The part and selected model fitments are shared; its initial price and stock apply only to {{ dealer.name }}.</p>
+  <div class="inline-form">
+    <input type="text" name="part_no" required maxlength="40" placeholder="Part number" class="text-input mono">
+    <input type="text" name="category" required maxlength="80" placeholder="Category" class="text-input">
+  </div>
+  <div class="inline-form">
+    <input type="text" name="name" required maxlength="160" placeholder="Part name" class="text-input" style="flex:1;">
+    <select name="tier" aria-label="Part tier" class="select-input" required>
+      <option value="genuine">Genuine OEM</option>
+      <option value="oes">OES</option>
+    </select>
+  </div>
+  <div class="add-part-stock-grid">
+    <label class="stack-xs">
+      <span class="label-sm">Price (₹)</span>
+      <input type="number" name="price_inr" min="1" step="0.01" required class="text-input">
+    </label>
+    <label class="stack-xs">
+      <span class="label-sm">Labour (₹)</span>
+      <input type="number" name="labour_inr" min="0" value="0" required class="text-input">
+    </label>
+    <label class="stack-xs">
+      <span class="label-sm">On hand</span>
+      <input type="number" name="on_hand" min="0" value="0" required class="text-input">
+    </label>
+    <label class="stack-xs">
+      <span class="label-sm">Incoming</span>
+      <input type="number" name="incoming" min="0" value="0" class="text-input">
+    </label>
+    <label class="stack-xs">
+      <span class="label-sm">Arrival days</span>
+      <input type="number" name="arrival_days" min="0" value="0" class="text-input">
+    </label>
+  </div>
+  <h3 class="label-md">Compatible {{ dealer.brand }} models</h3>
+  <div class="car-fitment-grid">
+    {% for car in models %}
+    <label class="car-fitment-option body-sm">
+      <input type="checkbox" name="car_ids" value="{{ car.id }}">
+      <span>{{ car.name }}</span>
+    </label>
+    {% else %}
+    <p class="body-sm text-muted">No models are configured for this brand yet.</p>
+    {% endfor %}
+  </div>
+  <button type="submit" class="btn btn-primary">Add new part &amp; stock</button>
+</form>
+{% endif %}
+
+{% if not dealer.brand %}
+<div class="banner banner-amber" role="status">Choose your dealership brand to view its stock and add catalogue parts.</div>
+{% endif %}
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Part &amp; Tier</th>
+        <th>Freshness</th>
+        <th>Price (₹) · On hand · Incoming · Arrival days</th>
+        <th>Delay alert</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in offers %}
+      <tr>
+        <td>
+          <div class="stack-xs">
+            <span class="mono mono-sm text-muted">{{ o.part.part_no }}</span>
+            <span class="font-semibold">{{ o.part.name }}</span>
+            <span class="tier-pill tier-{{ o.tier }}">{{ o.tier }}</span>
+          </div>
+        </td>
+        <td>
+          {% if is_stale(o.updated_at) %}
+          <span class="stale-note">Stale ({{ o.updated_at|age_label }})</span>
+          {% else %}
+          <span class="fresh-note">{{ o.updated_at|age_label }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <form action="{{ url_for('dealer.stock') }}" method="post" class="inline-form" style="flex-wrap:wrap;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="offer_id" value="{{ o.id }}">
+            <input type="number" step="1" min="1" name="price_inr" value="{{ (o.price_paise / 100)|int }}" aria-label="Price INR" class="qty-input" style="width:88px;">
+            <input type="number" min="0" name="on_hand" value="{{ o.on_hand }}" aria-label="On hand" class="qty-input">
+            <input type="number" min="0" name="incoming" value="{{ o.incoming }}" aria-label="Incoming" class="qty-input">
+            <input type="number" min="0" name="arrival_days" value="{{ o.arrival_days }}" aria-label="Arrival days" class="qty-input">
+            <button type="submit" class="btn btn-sm btn-primary">Save</button>
+          </form>
+        </td>
+        <td>
+          <form action="{{ url_for('dealer.stock') }}" method="post" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delay">
+            <input type="hidden" name="offer_id" value="{{ o.id }}">
+            <input type="number" min="1" name="arrival_days" value="{{ o.arrival_days or 3 }}" aria-label="New arrival days" class="qty-input">
+            <button type="submit" class="btn btn-sm btn-secondary">Mark delayed</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="4" class="body-sm text-muted">
+          {% if dealer.brand %}No stock offers for {{ dealer.brand }} yet. Add a part above or import a CSV.{% else %}Choose a dealership brand to view stock.{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

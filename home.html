@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PartPilot — Know the part. Know the price. Book the bay.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink-navy': '#13232E',
+        'on-ink-navy': '#FFFFFF',
+        'signal-orange': '#F26B1D',
+        'on-signal-orange': '#13232E',
+        'signal-orange-tint': '#FFEDE6',
+        'bay-white': '#F4F6F7',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#EFF1F2',
+        'on-surface': '#13232E',
+        'on-surface-muted': '#50606D',
+        'outline': '#C4C7C8',
+        'outline-subtle': '#E1E3E4',
+        'shelf-green': '#1F8A4C',
+        'shelf-green-text': '#176B3A',
+        'shelf-green-tint': '#E8F5ED',
+        'low-amber': '#B7791F',
+        'low-amber-text': '#7C4D0B',
+        'low-amber-tint': '#FEF6E7',
+        'out-red': '#C2362B',
+        'out-red-tint': '#FFEDEA',
+        'disabled-bg': '#E1E3E4',
+        'disabled-text': '#5C5F60',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'mono-md': ['15px', { lineHeight: '22px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-bay-white text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Header -->
+    <header class="bg-ink-navy text-on-ink-navy border-b border-ink-navy">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="#home" class="inline-flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-orange rounded-sm">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <polygon points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5" stroke="#F26B1D" stroke-width="2.5" fill="#13232E"></polygon>
+            <path d="M10 14H18M18 14L14.5 10.5M18 14L14.5 17.5" stroke="#F26B1D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-display text-headline-md text-on-ink-navy tracking-wide">PartPilot</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-gutter-lg">
+          <a href="#home" aria-current="page" class="font-label text-label-md text-signal-orange border-b-2 border-signal-orange py-gutter-xs">
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="#parts" class="font-label text-label-md text-on-ink-navy hover:text-signal-orange py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Parts</span>
+          </a>
+          <a href="#basket" class="font-label text-label-md text-on-ink-navy hover:text-signal-orange py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Basket (2)</span>
+          </a>
+        </nav>
+
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-signal-orange text-on-signal-orange">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Demo data</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-section flex flex-col gap-section">
+      <!-- Hero / Problem Statement -->
+      <section class="flex flex-col gap-gutter-md max-w-prose">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-ink-navy text-balance">Know the part. Know the price. Book the bay.</h1>
+        <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-muted text-pretty">See exact spare-part prices (incl. 18% GST) and dealer stock in Pune, then book a workshop bay only on a day when every part in your basket will be on the shelf.</p>
+      </section>
+
+      <!-- Car Model Selector -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <h2 class="font-headline text-headline-lg text-ink-navy">
+            <span data-design-text-token="headline-lg">Choose your car</span>
+          </h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Pune dealerships · 3 Maruti models</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Maruti Swift -->
+          <a href="#parts-swift" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg hover:border-signal-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-navy transition-colors duration-state-change ease-state-change">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-ink-navy">Maruti Swift</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">11 compatible parts</p>
+              </div>
+              <span class="material-symbols-outlined text-signal-orange text-[28px]" aria-hidden="true">directions_car</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Brakes, filters, electrical, body, engine, transmission</p>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-subtle">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink-navy">View parts &amp; stock</span>
+              <span class="material-symbols-outlined text-ink-navy text-[20px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </a>
+
+          <!-- Maruti Baleno -->
+          <a href="#parts-baleno" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg hover:border-signal-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-navy transition-colors duration-state-change ease-state-change">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-ink-navy">Maruti Baleno</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">10 compatible parts</p>
+              </div>
+              <span class="material-symbols-outlined text-signal-orange text-[28px]" aria-hidden="true">directions_car</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Brakes, filters, electrical, body, engine, transmission</p>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-subtle">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink-navy">View parts &amp; stock</span>
+              <span class="material-symbols-outlined text-ink-navy text-[20px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </a>
+
+          <!-- Maruti WagonR -->
+          <a href="#parts-wagonr" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg hover:border-signal-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-navy transition-colors duration-state-change ease-state-change">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-ink-navy">Maruti WagonR</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">9 compatible parts</p>
+              </div>
+              <span class="material-symbols-outlined text-signal-orange text-[28px]" aria-hidden="true">directions_car</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Brakes, filters, electrical, body, engine, transmission</p>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-subtle">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink-navy">View parts &amp; stock</span>
+              <span class="material-symbols-outlined text-ink-navy text-[20px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Partner Dealers Info -->
+      <section class="bg-surface border border-outline rounded-md p-gutter-lg grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink-navy">Demo Motors Baner</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">2 workshop bays · Mon–Sat 09:00–17:00 · Closed Sunday</p>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink-navy">Demo Motors Wakad</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">2 workshop bays · Mon–Sat 09:00–17:00 · Closed Sunday</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-subtle bg-surface">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">PartPilot · Demo data only. All dealers, prices, and stock are fictional.</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Pay at the dealership after fitting.</span>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

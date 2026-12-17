@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% set active_nav = 'parts' %}
+
+{% block title %}Parts for {{ car.display_name }} — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">
+      Parts for {{ car.display_name }}
+      {% if selected_vehicle %}({{ selected_vehicle.year or '' }} {{ selected_vehicle.variant or '' }}){% endif %}
+    </h1>
+    <p class="body-md text-muted">{{ total_parts }} compatible parts · Prices include 18% GST · Labour shown separately</p>
+  </div>
+
+  <div class="inline-form">
+    {% for c in cars %}
+    <a href="{{ url_for('catalogue.parts', car=c.id, q=q, tier=tier_filter, state=location_state, city=location_city) }}" class="btn btn-chip {% if c.id == car.id %}is-active{% endif %}">
+      {{ c.name }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="banner banner-amber" role="note">Demo catalogue: sample prices, stock, and vehicle fitments are for testing only and are not verified for real vehicles.</div>
+
+<form action="{{ url_for('catalogue.parts') }}" method="get" class="filter-bar" data-location-picker data-cities-url="{{ url_for('catalogue.location_cities') }}">
+  <input type="hidden" name="car" value="{{ car.id }}">
+  {% if selected_vehicle %}<input type="hidden" name="vehicle_id" value="{{ selected_vehicle.id }}">{% endif %}
+  <label class="stack-xs">
+    <span class="label-sm">State</span>
+    <select name="state" id="dealer-state" class="select-input">
+      <option value="" {% if not location_state %}selected{% endif %}>All states</option>
+      {% for state in location_states %}
+      <option value="{{ state }}" {% if location_state == state %}selected{% endif %}>{{ state }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="stack-xs">
+    <span class="label-sm">City</span>
+    <select name="city" id="dealer-city" class="select-input" {% if not location_state %}disabled{% endif %}>
+      <option value="" {% if not location_city %}selected{% endif %}>All cities</option>
+      {% if location_city %}<option value="{{ location_city }}" selected>{{ location_city }}</option>{% endif %}
+    </select>
+  </label>
+  <input type="search" name="q" value="{{ q }}" placeholder="Filter by part name or part no. (e.g. brake, BP-F-1001)" class="text-input" style="flex:1 1 240px; min-height:40px;">
+  <select name="tier" aria-label="Filter by tier" class="select-input">
+    <option value="all" {% if tier_filter == 'all' %}selected{% endif %}>All tiers</option>
+    <option value="genuine" {% if tier_filter == 'genuine' %}selected{% endif %}>Genuine OEM</option>
+    <option value="oes" {% if tier_filter == 'oes' %}selected{% endif %}>OES</option>
+  </select>
+  <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+  {% if q or tier_filter != 'all' or location_state or location_city %}
+  <a href="{{ url_for('catalogue.parts', car=car.id) }}" class="btn btn-sm btn-secondary">Clear</a>
+  {% endif %}
+</form>
+
+{% if not categories %}
+<section class="card stack-sm">
+  <h2 class="headline-md">No matching parts</h2>
+  <p class="body-md text-muted">Try clearing your search filter or selecting a different car model.</p>
+</section>
+{% endif %}
+
+{% if (location_state or location_city) and not dealers %}
+<div class="banner banner-amber" role="status">No active dealerships are listed in that location yet.</div>
+{% endif %}
+
+{% for category, rows in categories.items() %}
+<section class="stack-sm">
+  <h2 class="headline-md">{{ category }}</h2>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col" style="width:24%;">Part</th>
+          {% for dl in dealers %}
+          <th scope="col">{{ dl.name }}{% if dl.city %}<span class="body-sm text-muted"><br>{{ dl.city }}, {{ dl.state }}</span>{% endif %}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        {% set p = row.part %}
+        <tr>
+          <td>
+            <div class="stack-xs">
+              <span class="mono mono-sm text-muted">{{ p.part_no }}</span>
+              <span class="body-md font-semibold text-ink">{{ p.name }}</span>
+              <span class="body-sm text-muted mono">Labour: {{ p.labour_paise|inr }}</span>
+            </div>
+          </td>
+          {% for dblock in row.dealers %}
+          <td>
+            <div class="stack-sm">
+              {% for s in dblock.offers %}
+              {% set o = s.offer %}
+              <div class="offer-box">
+                <div class="offer-top">
+                  <span class="tier-pill tier-{{ o.tier }}">{{ s.tier_label }}</span>
+                  <span class="mono mono-md font-semibold text-ink">{{ o.price_paise|inr }}</span>
+                </div>
+
+                {% if s.gap_paise > 0 %}
+                <span class="savings-note">Save {{ s.gap_paise|inr }} vs Genuine</span>
+                {% endif %}
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                  <span class="badge badge-{{ s.kind }}" role="status">{{ s.text }}</span>
+                  {% if s.stale %}
+                  <span class="stale-note" title="Stock not updated in over 2 days">Updated {{ o.updated_at|age_label }} (verify)</span>
+                  {% else %}
+                  <span class="fresh-note">Updated {{ o.updated_at|age_label }}</span>
+                  {% endif %}
+                </div>
+
+                {% if s.kind == 'out' %}
+                <button type="button" disabled class="btn btn-sm">Out of stock</button>
+                {% else %}
+                <form action="{{ url_for('owner.basket_add') }}" method="post" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="car_id" value="{{ car.id }}">
+                  {% if selected_vehicle %}<input type="hidden" name="vehicle_id" value="{{ selected_vehicle.id }}">{% endif %}
+                  <input type="hidden" name="state" value="{{ location_state }}">
+                  <input type="hidden" name="city" value="{{ location_city }}">
+                  <input type="hidden" name="offer_id" value="{{ o.id }}">
+                  <input type="number" name="qty" min="1" max="{{ s.max_qty }}" value="1" aria-label="Quantity for {{ p.name }} {{ o.tier }} at {{ dblock.dealer.area }}" class="qty-input">
+                  <button type="submit" class="btn btn-sm btn-primary">Add</button>
+                </form>
+                {% endif %}
+              </div>
+              {% else %}
+              <span class="body-sm text-muted">No offers in this tier.</span>
+              {% endfor %}
+            </div>
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

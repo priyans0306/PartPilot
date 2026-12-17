@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set active_nav = 'history' %}
+
+{% block title %}Reschedule #PP-{{ "%04d"|format(booking.id) }} — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">Reschedule #PP-{{ "%04d"|format(booking.id) }}</h1>
+    <p class="body-md text-muted">{{ booking.dealer.name }} · Current slot: {{ booking.date|day_label }} at {{ booking.start_hour|hour_str }}</p>
+  </div>
+  <a href="{{ url_for('owner.confirmation', booking_id=booking.id) }}" class="btn btn-secondary">Back to booking</a>
+</section>
+
+<section class="stack-md" data-slot-picker>
+  <h2 class="headline-md">Available dates (earliest: {{ first|day_label }})</h2>
+  <div class="grid-2">
+    {% for d, starts in days %}
+    {% set d_iso = d.isoformat() %}
+    <article data-day-card="{{ d_iso }}" class="card-compact stack-sm {% if selected_date == d_iso and starts %}card-selected{% endif %}">
+      <header class="day-head">
+        <h3 class="headline-sm">{{ d|day_short }}</h3>
+        <span class="label-sm text-muted">{{ starts|length }} open</span>
+      </header>
+      {% if starts %}
+      <div class="slot-grid">
+        {% for h in starts %}
+        {% set is_sel = (selected_date == d_iso and selected_hour == h) %}
+        <button type="button" class="slot-btn {% if is_sel %}is-selected{% endif %}" data-date="{{ d_iso }}" data-day-label="{{ d|day_short }}" data-hour="{{ h }}" aria-pressed="{{ 'true' if is_sel else 'false' }}">{{ h|hour_str }}</button>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="body-sm text-muted">No open bay slots.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<form action="{{ url_for('owner.reschedule', booking_id=booking.id) }}" method="post" class="card confirm-bar">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" id="selected-date" name="date" value="{{ selected_date or '' }}">
+  <input type="hidden" id="selected-hour" name="start_hour" value="{{ selected_hour if selected_hour is not none else '' }}">
+  <span id="slot-summary" class="body-md text-muted">
+    {% if selected_date and selected_hour is not none %}Selected: {{ selected_date|day_short }} · {{ selected_hour|hour_str }}{% endif %}
+  </span>
+  <button type="submit" class="btn btn-primary" {% if not selected_date %}disabled{% endif %}>Save new slot</button>
+</form>
+{% endblock %}

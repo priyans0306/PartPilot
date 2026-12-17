@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% set active_nav = 'dealer_hours' %}
+
+{% block title %}Workshop Hours & Holidays — {{ dealer.name }} — PartPilot{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="stack-xs">
+    <h1 class="headline-lg">Bays, hours &amp; holidays</h1>
+    <p class="body-md text-muted">{{ dealer.name }} · Changes immediately update available booking slots.</p>
+  </div>
+</section>
+
+<section class="grid-2">
+  <form action="{{ url_for('dealer.hours') }}" method="post" class="card stack-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="bays">
+    <h2 class="headline-sm">Workshop bays</h2>
+    <div class="inline-form">
+      <input type="number" min="1" max="20" name="bays" value="{{ dealer.bays }}" class="qty-input">
+      <button type="submit" class="btn btn-sm btn-primary">Save bays</button>
+    </div>
+  </form>
+
+  <form action="{{ url_for('dealer.hours') }}" method="post" class="card stack-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add_holiday">
+    <h2 class="headline-sm">Add closed holiday</h2>
+    <div class="inline-form" style="flex-wrap:wrap;">
+      <input type="date" name="holiday_date" required class="select-input">
+      <input type="text" name="reason" placeholder="Reason (e.g. Public holiday)" class="text-input" style="flex:1 1 160px; min-height:40px;">
+      <button type="submit" class="btn btn-sm btn-primary">Add</button>
+    </div>
+  </form>
+</section>
+
+<form action="{{ url_for('dealer.hours') }}" method="post" class="card stack-md">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="hours">
+  <h2 class="headline-sm">Weekly workshop hours</h2>
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Day</th>
+          <th>Open hour</th>
+          <th>Close hour</th>
+          <th>Closed all day</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in hours_rows %}
+        <tr>
+          <td class="font-semibold">{{ weekday_names[row.weekday] }}</td>
+          <td><input type="number" min="6" max="20" name="open_{{ row.weekday }}" value="{{ row.open_hour }}" class="qty-input"></td>
+          <td><input type="number" min="7" max="22" name="close_{{ row.weekday }}" value="{{ row.close_hour }}" class="qty-input"></td>
+          <td><input type="checkbox" name="closed_{{ row.weekday }}" value="1" {% if row.is_closed %}checked{% endif %}></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <button type="submit" class="btn btn-primary">Save weekly hours</button>
+  </div>
+</form>
+
+{% if holidays %}
+<section class="card stack-sm">
+  <h2 class="headline-sm">Scheduled holidays</h2>
+  {% for h in holidays %}
+  <div class="dl-row">
+    <span><strong class="mono">{{ h.date.isoformat() }}</strong> — {{ h.reason }}</span>
+    <form action="{{ url_for('dealer.hours') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="del_holiday">
+      <input type="hidden" name="holiday_id" value="{{ h.id }}">
+      <button type="submit" class="btn btn-sm btn-secondary">Remove</button>
+    </form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

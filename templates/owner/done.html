@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% set active_nav = 'history' %}
+
+{% block title %}Booking #PP-{{ "%04d"|format(booking.id) }} — PartPilot{% endblock %}
+
+{% block content %}
+<section class="banner {% if booking.status in ('cancelled', 'no_show') %}banner-error{% else %}banner-green{% endif %}" role="status" style="padding:20px 24px;">
+  <div class="banner-left" style="align-items:center;">
+    <div class="stack-xs">
+      <h1 class="headline-lg">Booking #PP-{{ "%04d"|format(booking.id) }} · {{ booking.status.replace('_', ' ')|title }}</h1>
+      <p class="body-md">
+        {% if booking.status == 'requested' %}
+        Stock hold placed and workshop bay reserved. Awaiting dealership confirmation.
+        {% elif booking.status == 'confirmed' %}
+        Confirmed by {{ booking.dealer.name }}. Parts are held for {{ hold_hours }} hours.
+        {% elif booking.status == 'parts_ready' %}
+        Parts are set aside at the dealership counter and ready for fitting.
+        {% elif booking.status == 'completed' %}
+        Fitting completed. Thank you for visiting {{ booking.dealer.name }}.
+        {% else %}
+        This booking is closed and stock holds have been released.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+  <span class="status-pill status-{{ booking.status }}">{{ booking.status.replace('_', ' ') }}</span>
+</section>
+
+{% if booking.delay_note %}
+<section class="banner banner-amber" role="alert">
+  <div class="stack-xs">
+    <span class="label-lg">Part delay notice</span>
+    <span class="body-sm">{{ booking.delay_note }}</span>
+  </div>
+</section>
+{% endif %}
+
+<section class="grid-2">
+  <article class="card stack-sm">
+    <h2 class="headline-sm" style="border-bottom: 1px solid var(--outline-subtle); padding-bottom: 6px;">Workshop appointment</h2>
+    <dl class="dl-list">
+      <div class="dl-row">
+        <dt class="body-sm text-muted">Dealership</dt>
+        <dd class="label-md text-ink">{{ booking.dealer.name }}</dd>
+      </div>
+      <div class="dl-row">
+        <dt class="body-sm text-muted">Date</dt>
+        <dd class="label-md text-ink">{{ booking.date|day_label }}</dd>
+      </div>
+      <div class="dl-row">
+        <dt class="body-sm text-muted">Time slot</dt>
+        <dd class="mono mono-md text-ink">{{ booking.start_hour|hour_str }}</dd>
+      </div>
+      {% if booking.hold_expires_at %}
+      <div class="dl-row">
+        <dt class="body-sm text-muted">Parts hold until</dt>
+        <dd class="mono mono-sm text-ink">{{ booking.hold_expires_at.strftime('%d %b %Y %H:%M UTC') }}</dd>
+      </div>
+      {% endif %}
+    </dl>
+  </article>
+
+  <article class="card stack-sm">
+    <h2 class="headline-sm" style="border-bottom: 1px solid var(--outline-subtle); padding-bottom: 6px;">Customer &amp; vehicle</h2>
+    <dl class="dl-list">
+      <div class="dl-row">
+        <dt class="body-sm text-muted">Customer</dt>
+        <dd class="label-md text-ink">{{ booking.customer_name }}</dd>
+      </div>
+      {% if booking.vehicle %}
+      <div class="dl-row">
+        <dt class="body-sm text-muted">Vehicle</dt>
+        <dd class="label-md text-ink">{{ booking.vehicle.car.display_name }} ({{ booking.vehicle.year or '' }} {{ booking.vehicle.variant or '' }})</dd>
+      </div>
+      {% endif %}
+      <div class="dl-row">
+        <dt class="body-sm text-muted">Payment</dt>
+        <dd class="label-md text-ink">Pay at the dealership after fitting.</dd>
+      </div>
+    </dl>
+  </article>
+</section>
+
+<section class="stack-sm">
+  <h2 class="headline-md">Reserved parts &amp; total</h2>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Part no.</th>
+          <th scope="col">Part &amp; Tier</th>
+          <th scope="col" class="text-center">Qty</th>
+          <th scope="col" class="text-right">Part + Labour</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><span class="mono mono-sm text-muted">{{ item.part_no }}</span></td>
+          <td>
+            <span class="body-md font-semibold text-ink">{{ item.name }}</span>
+            <span class="tier-pill tier-{{ item.tier }}">{{ item.tier }}</span>
+          </td>
+          <td class="text-center"><span class="mono mono-md text-ink">{{ item.qty }}</span></td>
+          <td class="text-right"><span class="mono mono-md text-ink">{{ item.line_total_paise|inr }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="text-right"><span class="label-lg text-ink">Grand total (incl. 18% GST &amp; labour)</span></td>
+          <td class="text-right"><span class="headline-md mono text-ink">{{ grand_total|inr }}</span></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section class="card stack-sm">
+  <h2 class="headline-sm">Status history</h2>
+  <ul style="margin:0; padding-left:18px;" class="stack-xs">
+    {% for h in booking.history %}
+    <li class="body-sm">
+      <strong class="mono">{{ h.changed_at.strftime('%d %b %H:%M') }}</strong> ·
+      <span class="status-pill status-{{ h.to_status }}">{{ h.to_status.replace('_', ' ') }}</span>
+      {% if h.note %} — {{ h.note }}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<div class="actions-row">
+  {% if booking.status in ('requested', 'confirmed', 'parts_ready') and current_user and current_user.id == booking.owner_id %}
+  <a href="{{ url_for('owner.reschedule', booking_id=booking.id) }}" class="btn btn-secondary">Reschedule</a>
+  <form action="{{ url_for('owner.cancel_booking', booking_id=booking.id) }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-secondary" style="border-color: var(--red); color: var(--red);">Cancel booking &amp; release hold</button>
+  </form>
+  {% endif %}
+  <a href="{{ url_for('catalogue.home') }}" class="btn btn-primary">Back to home</a>
+</div>
+{% endblock %}

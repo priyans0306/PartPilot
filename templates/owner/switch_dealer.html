@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set active_nav = 'parts' %}
+
+{% block title %}Switch Dealer — PartPilot{% endblock %}
+
+{% block main_wrapper %}
+<main class="container main main-centered">
+  <article class="card card-action stack-lg">
+    <header style="display:flex; align-items:flex-start; gap:12px;">
+      <div class="stack-xs">
+        <h1 class="headline-lg">Switch dealer and clear basket?</h1>
+        <p class="body-sm text-muted">One basket belongs to one dealership.</p>
+      </div>
+    </header>
+
+    <div class="stack-md">
+      <p class="body-md">
+        Your basket has parts from <strong>{{ current_dealer.name }}</strong>. Switch to <strong>{{ new_dealer.name }}</strong> and clear the basket?
+      </p>
+
+      <div class="subtle-box stack-xs">
+        <span class="label-sm text-muted">New item to add at {{ new_dealer.name }}</span>
+        <span class="body-md font-semibold text-ink">{{ part.part_no }} · {{ part.name }} ({{ offer.tier|upper }}, Qty {{ qty }}) · {{ (offer.price_paise * qty)|inr }}</span>
+      </div>
+    </div>
+
+    <footer class="actions-row">
+      <form action="{{ url_for('owner.basket_add') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="car_id" value="{{ form.get('car_id', car_id) }}">
+        <input type="hidden" name="vehicle_id" value="{{ form.get('vehicle_id', '') }}">
+        <input type="hidden" name="offer_id" value="{{ form.get('offer_id') }}">
+        <input type="hidden" name="qty" value="{{ form.get('qty', qty) }}">
+        <input type="hidden" name="state" value="{{ form.get('state', '') }}">
+        <input type="hidden" name="city" value="{{ form.get('city', '') }}">
+        <input type="hidden" name="confirm" value="1">
+        <button type="submit" class="btn btn-primary">Yes, switch and clear basket</button>
+      </form>
+
+      <a href="{{ url_for('catalogue.parts', car=car_id, state=form.get('state', ''), city=form.get('city', '')) }}" class="btn btn-secondary">No, keep {{ current_dealer.area }} basket</a>
+    </footer>
+  </article>
+</main>
+{% endblock %}
