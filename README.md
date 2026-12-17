@@ -34,26 +34,6 @@ Open `http://127.0.0.1:5000`.
 The app and Alembic use `mysql+pymysql` with `utf8mb4`.
 The project loads a root `.env` file automatically; environment variables already set by the operating system take precedence. URL-encode special characters in `DATABASE_URL` credentials (for example, `@` as `%40`).
 
-### Deploy on Railway
-
-1. Create a Railway project from this GitHub repository and add a MySQL service.
-2. In the web service's Variables, set `MYSQL_URL` to a reference to the database service's `MYSQL_URL` (for example, `${{MySQL.MYSQL_URL}}`, replacing `MySQL` with the exact service name). The app converts Railway's `mysql://` URL to the PyMySQL driver URL it needs.
-3. Configure these web-service variables:
-
-   - `APP_ENV=production`
-   - `SECRET_KEY`: generate a random value of at least 32 characters
-   - `OWNER_PASSWORD_HASH`: generate locally with `python set_owner_password.py`
-   - `SHOW_DEMO_BANNER=0`
-   - `SESSION_COOKIE_SECURE=1`
-   - `WTF_CSRF_ENABLED=1`
-   - `MSG91_AUTH_KEY` and `MSG91_TEMPLATE_ID`: use your MSG91 auth key and approved OTP template ID
-
-   Enter secrets directly in Railway, not in GitHub or this README. The MSG91 OTP template must be approved for India/DLT and contain MSG91's `##OTP##` variable. See the [MSG91 SendOTP API documentation](https://docs.msg91.com/otp/sendotp).
-4. Set the web service's pre-deploy command to `python -m alembic upgrade head`. Use the included `Procfile` start command and set the service health-check path to `/health`.
-5. Generate a public domain in the service's Networking settings.
-
-A fresh Railway MySQL service starts with an empty database; migrations create tables but do not transfer local records or catalogue data. Import production data only from a reviewed backup. Do not run `seed_demo.py` in production because it resets the configured database and loads demo records.
-
 ### Portals and demo catalogue
 
 - Customers use `/auth/login`; dealership staff use the separate `/dealer/login` portal.
@@ -74,7 +54,6 @@ Tests use a temporary SQLite database; SQLite remains available by explicitly se
 
 - `SECRET_KEY`: Flask session & OTP HMAC secret
 - `APP_ENV`: `development` (enables dev OTP display & quick role switch) or `production`
-- `MSG91_AUTH_KEY` / `MSG91_TEMPLATE_ID`: required in production to deliver OTP SMS
 - `DEMO_TODAY`: optional ISO date override (e.g. `2026-12-17`) for deterministic rehearsals
 - `SHOW_DEMO_BANNER`: `1` on staging/demo, `0` in production
 

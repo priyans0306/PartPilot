@@ -29,13 +29,6 @@ def test_csrf_required_on_post(client):
     assert resp.status_code == 403
 
 
-def test_health_endpoint_checks_database(client):
-    response = client.get("/health")
-
-    assert response.status_code == 200
-    assert response.json == {"status": "ok"}
-
-
 def test_otp_login_and_rate_limiting(client):
     token = get_csrf(client, "/auth/login")
     # Request OTP for a new owner phone
@@ -76,38 +69,6 @@ def test_otp_login_and_rate_limiting(client):
     )
     assert r_ok.status_code == 200
     assert "Priya Nair" in r_ok.get_data(as_text=True)
-
-
-def test_production_otp_uses_msg91_delivery(client, app, monkeypatch):
-    app.config.update(
-        APP_ENV="production",
-        MSG91_AUTH_KEY="test-auth-key",
-        MSG91_TEMPLATE_ID="test-template",
-    )
-    sent = {}
-
-    def fake_send_otp(phone, code, auth_key, template_id, expiry_minutes):
-        sent.update(
-            phone=phone,
-            code=code,
-            auth_key=auth_key,
-            template_id=template_id,
-            expiry_minutes=expiry_minutes,
-        )
-
-    monkeypatch.setattr("app.auth.routes.send_otp", fake_send_otp)
-    token = get_csrf(client, "/auth/login")
-    response = client.post(
-        "/auth/login",
-        data={"csrf_token": token, "action": "request", "phone": "9999977777"},
-    )
-
-    assert response.status_code == 200
-    assert sent["phone"] == "9999977777"
-    assert len(sent["code"]) == 6
-    assert sent["auth_key"] == "test-auth-key"
-    assert sent["template_id"] == "test-template"
-    assert sent["expiry_minutes"] == app.config["OTP_EXPIRY_MINUTES"]
 
 
 def test_owner_search_tiers_cart_popup_and_booking_flow(client, db_session):
