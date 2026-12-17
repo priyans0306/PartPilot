@@ -1,8 +1,9 @@
 import os
 from datetime import date, datetime, timezone
 from flask import Flask, current_app, g, session
+from sqlalchemy import text
 
-from config import Config
+from config import Config, validate_production_config
 from app.db import make_engine, make_session_factory
 from app.models import SUPPORTED_TIERS, Dealer, PartOffer
 from app.security import get_csrf_token, get_current_user, verify_csrf
@@ -22,6 +23,7 @@ def create_app(config_class=Config, config_overrides: dict | None = None) -> Fla
     app.config.from_object(config_class)
     if config_overrides:
         app.config.update(config_overrides)
+    validate_production_config(app.config)
 
     engine = make_engine(app.config["SQLALCHEMY_DATABASE_URI"])
     session_factory = make_session_factory(engine)
@@ -82,6 +84,11 @@ def create_app(config_class=Config, config_overrides: dict | None = None) -> Fla
             return f"{hours}h ago"
         mins = max(1, int(diff.total_seconds() // 60))
         return f"{mins}m ago"
+
+    @app.get("/health")
+    def health():
+        g.db.execute(text("SELECT 1"))
+        return {"status": "ok"}
 
     @app.context_processor
     def inject_globals():

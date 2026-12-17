@@ -16,6 +16,7 @@ from werkzeug.security import check_password_hash
 from app.models import AuditLog, Booking, Consent, Dealer, Notification, OwnerLoginAttempt, User, Vehicle, utcnow
 from app.security import get_current_user, login_required
 from app.services.otp import OtpError, normalize_phone, request_otp, verify_otp
+from app.services.sms import OtpDeliveryError, send_otp
 
 bp = Blueprint("auth", __name__)
 
@@ -28,6 +29,23 @@ def _redirect_for_role(user: User, next_url: str | None = None):
     if user.role == "admin":
         return redirect(url_for("admin.dashboard"))
     return redirect(url_for("catalogue.home"))
+
+
+def _deliver_login_otp(phone: str, code: str, expiry_minutes: int) -> None:
+    if current_app.config.get("APP_ENV") != "production":
+        return
+
+    try:
+        send_otp(
+            phone,
+            code,
+            current_app.config["MSG91_AUTH_KEY"],
+            current_app.config["MSG91_TEMPLATE_ID"],
+            expiry_minutes,
+        )
+    except OtpDeliveryError as exc:
+        current_app.logger.error("MSG91 OTP delivery failed: %s", exc)
+        raise OtpError("Could not send a verification code right now. Please try again.") from exc
 
 
 @bp.route("/auth/login", methods=["GET", "POST"])
@@ -61,6 +79,9 @@ def login():
                     expiry_minutes=current_app.config["OTP_EXPIRY_MINUTES"],
                     window_minutes=current_app.config["OTP_RATE_LIMIT_WINDOW_MINUTES"],
                     max_requests=current_app.config["OTP_RATE_LIMIT_MAX_REQUESTS"],
+                )
+                _deliver_login_otp(
+                    norm_phone, code, current_app.config["OTP_EXPIRY_MINUTES"]
                 )
                 phone = norm_phone
                 step = "verify"
@@ -154,6 +175,9 @@ def dealer_login():
                         expiry_minutes=current_app.config["OTP_EXPIRY_MINUTES"],
                         window_minutes=current_app.config["OTP_RATE_LIMIT_WINDOW_MINUTES"],
                         max_requests=current_app.config["OTP_RATE_LIMIT_MAX_REQUESTS"],
+                    )
+                    _deliver_login_otp(
+                        phone, code, current_app.config["OTP_EXPIRY_MINUTES"]
                     )
                     step = "verify"
                     if current_app.config.get("APP_ENV") in ("development", "testing"):
